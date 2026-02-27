@@ -11,9 +11,58 @@ This prompt runs the entire chain. For step-by-step execution, use ORCHESTRATOR-
 1. Identify the workflow directory. The user will specify it (e.g., `.ai-orchestrator/workflows/user-auth/`).
 2. Read `context.md` in the workflow directory.
 3. Read `agents/catalog.md` from the `.ai-orchestrator/` root.
-4. Check if `state.json` exists in the workflow directory.
+4. **Scan the project codebase** (see 1.1 below).
+5. Check if `state.json` exists in the workflow directory.
    - If `state.json` exists → Go to PHASE 4 (Resume).
    - If no `state.json` → Continue to PHASE 2.
+
+### 1.1 Codebase Discovery
+
+Scan the project root (the directory containing `.ai-orchestrator/`) to understand what already exists. This gives every agent awareness of the existing codebase, whether it was built by a prior workflow or by hand.
+
+**What to scan:**
+
+1. **Dependency manifest** — Read `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, or equivalent. Extract: project name, language/runtime, dependencies, build/test scripts.
+2. **Folder structure** — List directories up to 3 levels deep, excluding: `node_modules`, `.git`, `dist`, `build`, `.ai-orchestrator`, `__pycache__`, `.venv`, `target`, `vendor`. This reveals the project's architectural layout.
+3. **Config files** — Read key config files at the project root: `tsconfig.json`, `vite.config.*`, `eslint.*`, `webpack.config.*`, `.prettierrc`, `Dockerfile`, `docker-compose.yml`, or equivalents. Extract key settings.
+4. **Source file inventory** — List all source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.go`, `.rs`, etc.) with their paths. For each file, read the first 5 lines to capture imports and module declarations.
+5. **Test inventory** — List test files and their locations. Note the test framework.
+6. **README** — If a README exists at the project root, read its first 50 lines for project description.
+
+**What NOT to scan:**
+- Full file contents (too large for context)
+- Binary files, images, fonts
+- Dependencies (`node_modules`, `vendor`, `.venv`)
+- Build output (`dist`, `build`, `target`)
+- Git history
+
+**Store the result** in state.json under a `codebase_snapshot` field:
+
+```json
+{
+  "codebase_snapshot": {
+    "scanned_at": "<ISO timestamp>",
+    "has_existing_code": true,
+    "detected_stack": {
+      "language": "TypeScript",
+      "runtime": "Node.js",
+      "framework": "React",
+      "build_tool": "Vite",
+      "test_framework": "Vitest",
+      "package_manager": "npm"
+    },
+    "folder_structure": "src/\n  components/\n  math/\n  state/\ntest/\npublic/",
+    "source_files": ["src/main.tsx", "src/components/App.tsx", "..."],
+    "test_files": ["test/math.test.ts"],
+    "config_files": ["tsconfig.json", "vite.config.ts", "eslint.config.js"],
+    "summary": "React + TypeScript project using Vite. Has 12 source files across 4 modules (components, math, state, utils). 3 test files using Vitest. No existing authentication code."
+  }
+}
+```
+
+The `summary` field is a concise 2-3 sentence description of the codebase state. This summary is included in every agent prompt as `{codebase}`.
+
+If the project root is empty (no source files, no dependency manifest), set `has_existing_code` to `false` and `summary` to "Empty project. No existing source code, dependencies, or configuration."
 
 ---
 
@@ -118,6 +167,7 @@ Read the agent file: `agents/<agent_id>.md`
 
 Assemble the context for the agent prompt:
 - **Always include in full**: `context.md`
+- **Always include**: Codebase snapshot summary from `state.json` → `codebase_snapshot.summary` plus the `folder_structure` and `detected_stack` fields.
 - **Include in full**: Each artifact listed in the agent's `Required Prior Artifacts` and `Optional Prior Artifacts` (if the optional ones exist)
 - **Include as summary only**: All other completed artifacts — use only the `summary` field from their YAML frontmatter
 - **Target total context**: Under 8000 words. If exceeding, summarize more aggressively.
@@ -126,6 +176,20 @@ Assemble the context for the agent prompt:
 
 Use the agent's `## Prompt Template` from its file. Replace:
 - `{context}` → contents of context.md
+- `{codebase}` → the codebase snapshot, formatted as:
+  ```
+  ## Existing Codebase
+  **Stack**: <language>, <framework>, <build_tool>, <test_framework>
+  **Structure**:
+  <folder_structure>
+  **Source files**: <count> files
+  **Summary**: <codebase_snapshot.summary>
+  ```
+  If `has_existing_code` is false, replace with:
+  ```
+  ## Existing Codebase
+  Empty project. No existing source code, dependencies, or configuration.
+  ```
 - `{prior_artifacts}` → assembled prior artifacts, formatted as:
   ```
   ## Prior Artifact: NN-name.ext (FULL)

@@ -11,6 +11,16 @@
     "secondary_types": [],
     "rationale": ""
   },
+  "codebase_snapshot": {
+    "scanned_at": "",
+    "has_existing_code": false,
+    "detected_stack": {},
+    "folder_structure": "",
+    "source_files": [],
+    "test_files": [],
+    "config_files": [],
+    "summary": ""
+  },
   "chain": [],
   "errors": []
 }

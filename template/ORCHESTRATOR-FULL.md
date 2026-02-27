@@ -72,7 +72,11 @@ If the project root is empty (no source files, no dependency manifest), set `has
 
 Analyze `context.md` to determine the project type. Look at the `## Type` field first. If not specified, infer from the description.
 
-Valid types: `feature`, `bugfix`, `greenfield`, `documentation`, `refactoring`, `research`
+Valid types: `feature`, `bugfix`, `greenfield`, `new-project`, `documentation`, `refactoring`, `research`
+
+- Use `greenfield` when the goal is to set up project foundation only (no business logic).
+- Use `new-project` when the goal is to build a complete working application from scratch (foundation + implementation).
+- Use `feature` when adding functionality to an existing codebase.
 
 Write a 1-2 sentence rationale for your classification.
 

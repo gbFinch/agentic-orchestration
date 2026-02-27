@@ -1,7 +1,9 @@
 # Project: [Name]
 
 ## Type
-<!-- feature | bugfix | greenfield | documentation | refactoring | research -->
+<!-- feature | bugfix | greenfield | new-project | documentation | refactoring | research -->
+<!-- greenfield = project setup only (no business logic) -->
+<!-- new-project = full build from scratch (setup + implementation) -->
 
 ## Description
 <!-- What needs to be done? Be as specific as you can. Include user stories, requirements, or problem statements. -->

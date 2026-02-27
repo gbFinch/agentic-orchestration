@@ -31,6 +31,11 @@ bug-report → bug-analysis → root-cause → fix-plan → repro-test → fix �
 vision → research → tech-stack → architecture → project-structure → scaffolding → summary
 ```
 
+### New Project (Greenfield + Feature combined)
+```
+vision → research → tech-stack → architecture → project-structure → scaffolding → impl-plan → test-spec → tests → code → review → summary
+```
+
 ### Documentation
 ```
 doc-brief → doc-outline → doc-draft → doc-review → doc-final → summary
@@ -80,6 +85,24 @@ refactor-analysis → refactor-plan → refactor-tests → refactor → refactor
 | `architecture` | Architecture Designer | `agents/architecture.md` | NN-architecture.md | **yes** |
 | `project-structure` | Project Structure Designer | `agents/project-structure.md` | NN-project-structure.md | no |
 | `scaffolding` | Scaffolding Generator | `agents/scaffolding.md` | NN-scaffolding.\<ext\> | no |
+
+### New Project (Greenfield + Feature combined)
+
+Uses agents from both the Greenfield and Feature chains. No new agents — this is a combined chain for building a complete project from idea to working code in a single workflow.
+
+| ID | Name | File | Output | Default Gate |
+|----|------|------|--------|-------------|
+| `vision` | Project Vision Writer | `agents/vision.md` | NN-vision.md | no |
+| `research` | Researcher | `agents/research.md` | NN-research.md | no |
+| `tech-stack` | Technology Stack Decision | `agents/tech-stack.md` | NN-tech-stack.md | **yes** |
+| `architecture` | Architecture Designer | `agents/architecture.md` | NN-architecture.md | **yes** |
+| `project-structure` | Project Structure Designer | `agents/project-structure.md` | NN-project-structure.md | no |
+| `scaffolding` | Scaffolding Generator | `agents/scaffolding.md` | NN-scaffolding.\<ext\> | no |
+| `impl-plan` | Implementation Planner | `agents/impl-plan.md` | NN-implementation-plan.md | **yes** |
+| `test-spec` | Test Specification Writer | `agents/test-spec.md` | NN-test-spec.md | no |
+| `tests` | Test Code Writer | `agents/tests.md` | NN-tests.\<ext\> | no |
+| `code` | Code Generator | `agents/code.md` | NN-code.\<ext\> | no |
+| `review` | Code Reviewer | `agents/review.md` | NN-review.md | no |
 
 ### Documentation
 

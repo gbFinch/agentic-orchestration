@@ -1,0 +1,245 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "user-authentication-api",
+    "created": "2026-02-27T14:00:00Z",
+    "updated": "2026-02-27T15:45:00Z",
+    "status": "completed"
+  },
+  "classification": {
+    "primary_type": "feature",
+    "secondary_types": [],
+    "rationale": "Context describes building a new REST API authentication system from scratch. This is a new feature, not a bug fix or refactoring."
+  },
+  "chain": [
+    {
+      "sequence": 1,
+      "agent_id": "spec",
+      "agent_version": "1.0.0",
+      "artifact": "01-spec.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T14:00:30Z",
+          "completed": "2026-02-27T14:03:00Z",
+          "critique": {
+            "verdict": "fail",
+            "scores": {
+              "completeness": 7,
+              "testability": 6,
+              "precision": 7,
+              "consistency": 8,
+              "scope_clarity": 7
+            },
+            "average_score": 7.0,
+            "issues": [
+              {
+                "severity": "major",
+                "description": "Acceptance criteria AC-3 and AC-4 are not measurable. 'Tokens work correctly' is vague. Suggest: 'A request with a valid access token to GET /api/profile returns 200 and the user's profile data.'",
+                "location": "Acceptance Criteria, AC-3"
+              },
+              {
+                "severity": "major",
+                "description": "NFR for rate limiting lacks specific thresholds. Suggest: 'Rate limit: max 5 login attempts per IP per 15-minute window, returning 429 after exceeded.'",
+                "location": "Non-Functional Requirements"
+              }
+            ],
+            "summary": "Spec covers the right scope but several requirements and acceptance criteria lack measurable, testable detail."
+          }
+        },
+        {
+          "attempt": 2,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T14:03:30Z",
+          "completed": "2026-02-27T14:06:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "completeness": 9,
+              "testability": 8,
+              "precision": 8,
+              "consistency": 9,
+              "scope_clarity": 9
+            },
+            "average_score": 8.6,
+            "issues": [
+              {
+                "severity": "suggestion",
+                "description": "Consider adding an NFR for token size limit to ensure JWTs don't become too large for HTTP headers.",
+                "location": "Non-Functional Requirements"
+              }
+            ],
+            "summary": "Specification is complete, precise, and testable. All requirements have measurable acceptance criteria. Minor suggestion for token size consideration."
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 2,
+      "agent_id": "architecture",
+      "agent_version": "1.0.0",
+      "artifact": "02-architecture.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T14:06:30Z",
+          "completed": "2026-02-27T14:12:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "completeness": 9,
+              "coherence": 8,
+              "justification": 9,
+              "risk_mitigation": 8,
+              "implementability": 9
+            },
+            "average_score": 8.6,
+            "issues": [
+              {
+                "severity": "minor",
+                "description": "The refresh token rotation strategy should specify what happens to the old refresh token when a new one is issued.",
+                "location": "Security Design, Token Management"
+              }
+            ],
+            "summary": "Architecture is well-designed with clear component separation, proper security considerations, and justified technology choices. Minor clarification needed on refresh token rotation."
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 3,
+      "agent_id": "impl-plan",
+      "agent_version": "1.0.0",
+      "artifact": "03-implementation-plan.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T14:15:00Z",
+          "completed": "2026-02-27T14:20:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "coverage": 9,
+              "ordering": 9,
+              "granularity": 8,
+              "concreteness": 9,
+              "testability": 8
+            },
+            "average_score": 8.6,
+            "issues": [],
+            "summary": "Implementation plan is thorough, well-ordered, and concrete. Steps are properly sized and follow TDD ordering."
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 4,
+      "agent_id": "test-spec",
+      "agent_version": "1.0.0",
+      "artifact": "04-test-spec.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T14:25:00Z",
+          "completed": "2026-02-27T14:30:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "requirement_coverage": 9,
+              "edge_case_depth": 8,
+              "test_independence": 9,
+              "specificity": 8,
+              "impl_plan_alignment": 9
+            },
+            "average_score": 8.6,
+            "issues": [
+              {
+                "severity": "suggestion",
+                "description": "Consider adding a test case for concurrent refresh token usage to verify the rotation mechanism under race conditions.",
+                "location": "Integration Test Cases"
+              }
+            ],
+            "summary": "Test specification covers all requirements with clear test cases. Good edge case coverage. Minor suggestion for concurrent refresh token testing."
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 5,
+      "agent_id": "review",
+      "agent_version": "1.0.0",
+      "artifact": "05-review.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T15:30:00Z",
+          "completed": "2026-02-27T15:38:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "thoroughness": 9,
+              "accuracy": 8,
+              "specificity": 9,
+              "constructiveness": 9,
+              "requirement_traceability": 8
+            },
+            "average_score": 8.6,
+            "issues": [],
+            "summary": "Review is thorough and constructive with specific, actionable findings tied to requirements."
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 6,
+      "agent_id": "summary",
+      "agent_version": "1.0.0",
+      "artifact": "06-summary.md",
+      "artifact_type": "document",
+      "status": "completed",
+      "human_gate": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "agent_version": "1.0.0",
+          "started": "2026-02-27T15:38:30Z",
+          "completed": "2026-02-27T15:42:00Z",
+          "critique": {
+            "verdict": "pass",
+            "scores": {
+              "completeness": 9,
+              "accuracy": 9,
+              "conciseness": 8,
+              "actionability": 8,
+              "standalone_clarity": 9
+            },
+            "average_score": 8.6,
+            "issues": [],
+            "summary": "Executive summary accurately captures the full chain output. Stands alone as a project overview."
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

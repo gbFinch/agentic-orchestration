@@ -1,0 +1,339 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ai-orchestrator — CLI for the Agentic Orchestrator template
+# Commands: init, new, status
+
+VERSION="1.0.0"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATE_DIR="${SCRIPT_DIR}/template"
+ORCH_DIR=".ai-orchestrator"
+
+# Colors (disable if not a terminal)
+if [ -t 1 ]; then
+    GREEN='\033[0;32m'
+    RED='\033[0;31m'
+    YELLOW='\033[0;33m'
+    CYAN='\033[0;36m'
+    BOLD='\033[1m'
+    NC='\033[0m'
+else
+    GREEN='' RED='' YELLOW='' CYAN='' BOLD='' NC=''
+fi
+
+print_success() { echo -e "${GREEN}✓${NC} $1"; }
+print_error() { echo -e "${RED}✗${NC} $1" >&2; }
+print_info() { echo -e "${CYAN}ℹ${NC} $1"; }
+print_warn() { echo -e "${YELLOW}⚠${NC} $1"; }
+
+usage() {
+    cat <<EOF
+${BOLD}ai-orchestrator${NC} v${VERSION} — Agentic Orchestration Workflow CLI
+
+${BOLD}USAGE${NC}
+    ai-orchestrator <command> [arguments]
+
+${BOLD}COMMANDS${NC}
+    init                Initialize .ai-orchestrator/ in the current directory
+    new <name>          Create a new workflow (e.g., feature/user-auth)
+    status <name>       Show workflow chain progress
+    help                Show this help message
+
+${BOLD}EXAMPLES${NC}
+    ai-orchestrator init
+    ai-orchestrator new feature/user-auth
+    ai-orchestrator new bugfix/null-ref
+    ai-orchestrator status feature/user-auth
+
+${BOLD}WORKFLOW${NC}
+    1. Run 'ai-orchestrator init' in your project root
+    2. Run 'ai-orchestrator new <name>' to create a workflow
+    3. Edit .ai-orchestrator/workflows/<name>/context.md
+    4. Give your AI the orchestrator prompt:
+       "Read .ai-orchestrator/ORCHESTRATOR-STEP.md and execute it
+        for the workflow at .ai-orchestrator/workflows/<name>/"
+EOF
+}
+
+# -------------------------------------------------------------------
+# INIT command
+# -------------------------------------------------------------------
+cmd_init() {
+    if [ -d "${ORCH_DIR}" ]; then
+        print_error "Already initialized: ${ORCH_DIR}/ exists in $(pwd)"
+        echo "  To reinitialize, remove ${ORCH_DIR}/ first."
+        exit 1
+    fi
+
+    if [ ! -d "${TEMPLATE_DIR}" ]; then
+        print_error "Template directory not found at: ${TEMPLATE_DIR}"
+        echo "  Ensure the ai-orchestrator repo is intact."
+        exit 1
+    fi
+
+    cp -r "${TEMPLATE_DIR}" "${ORCH_DIR}"
+    print_success "Initialized ${ORCH_DIR}/ in $(pwd)"
+    echo ""
+    echo "  ${BOLD}Next steps:${NC}"
+    echo "    ai-orchestrator new <workflow-name>"
+    echo ""
+    echo "  ${BOLD}Example:${NC}"
+    echo "    ai-orchestrator new feature/user-auth"
+}
+
+# -------------------------------------------------------------------
+# NEW command
+# -------------------------------------------------------------------
+cmd_new() {
+    local name="$1"
+
+    if [ -z "${name}" ]; then
+        print_error "Missing workflow name."
+        echo "  Usage: ai-orchestrator new <name>"
+        echo "  Example: ai-orchestrator new feature/user-auth"
+        exit 1
+    fi
+
+    if [ ! -d "${ORCH_DIR}" ]; then
+        print_error "Not initialized. Run 'ai-orchestrator init' first."
+        exit 1
+    fi
+
+    local workflow_dir="${ORCH_DIR}/workflows/${name}"
+
+    if [ -d "${workflow_dir}" ]; then
+        print_error "Workflow already exists: ${workflow_dir}/"
+        exit 1
+    fi
+
+    mkdir -p "${workflow_dir}"
+
+    # Copy context template
+    if [ -f "${ORCH_DIR}/templates/context.template.md" ]; then
+        cp "${ORCH_DIR}/templates/context.template.md" "${workflow_dir}/context.md"
+    else
+        # Fallback: create a minimal context file
+        cat > "${workflow_dir}/context.md" <<'CONTEXT'
+# Project: [Name]
+
+## Type
+<!-- feature | bugfix | greenfield | documentation | refactoring | research -->
+
+## Description
+<!-- What needs to be done? -->
+
+## Background
+<!-- Why? What's the broader context? -->
+
+## Constraints
+<!-- Technology, timeline, compatibility constraints -->
+
+## Existing Code/System
+<!-- File paths, code snippets, system description -->
+
+## Success Criteria
+<!-- How do we know it's done correctly? -->
+
+## Human Gates
+<!-- Optional: list agent IDs that require human approval -->
+
+## Additional Notes
+<!-- Anything else -->
+CONTEXT
+    fi
+
+    print_success "Created workflow: ${workflow_dir}/"
+    echo ""
+    echo "  ${BOLD}Files created:${NC}"
+    echo "    ${workflow_dir}/context.md"
+    echo ""
+    echo "  ${BOLD}Next steps:${NC}"
+    echo "    1. Edit ${workflow_dir}/context.md with your project description"
+    echo "    2. Give your AI the orchestrator prompt:"
+    echo ""
+    echo "       \"Read ${ORCH_DIR}/ORCHESTRATOR-STEP.md and execute it"
+    echo "        for the workflow at ${workflow_dir}/\""
+}
+
+# -------------------------------------------------------------------
+# STATUS command
+# -------------------------------------------------------------------
+cmd_status() {
+    local name="$1"
+
+    if [ -z "${name}" ]; then
+        # List all workflows if no name given
+        if [ ! -d "${ORCH_DIR}/workflows" ]; then
+            print_error "Not initialized. Run 'ai-orchestrator init' first."
+            exit 1
+        fi
+
+        echo "${BOLD}Workflows:${NC}"
+        local found=false
+        while IFS= read -r -d '' dir; do
+            found=true
+            local wf_name="${dir#${ORCH_DIR}/workflows/}"
+            local wf_status="not started"
+            if [ -f "${dir}/state.json" ]; then
+                wf_status=$(python3 -c "
+import json, sys
+try:
+    with open('${dir}/state.json') as f:
+        data = json.load(f)
+    status = data.get('project', {}).get('status', 'unknown')
+    chain = data.get('chain', [])
+    completed = sum(1 for s in chain if s.get('status') == 'completed')
+    total = len(chain)
+    if total > 0:
+        print(f'{status} ({completed}/{total} steps)')
+    else:
+        print(status)
+except:
+    print('error reading state')
+" 2>/dev/null || echo "created")
+            fi
+            echo "  ${wf_name}: ${wf_status}"
+        done < <(find "${ORCH_DIR}/workflows" -name "context.md" -exec dirname {} \; -print0 2>/dev/null | sort -z)
+
+        if [ "$found" = false ]; then
+            echo "  (no workflows found)"
+            echo ""
+            echo "  Create one: ai-orchestrator new <name>"
+        fi
+        return
+    fi
+
+    local workflow_dir="${ORCH_DIR}/workflows/${name}"
+
+    if [ ! -d "${workflow_dir}" ]; then
+        print_error "Workflow not found: ${name}"
+        echo "  Available workflows:"
+        if [ -d "${ORCH_DIR}/workflows" ]; then
+            find "${ORCH_DIR}/workflows" -name "context.md" -exec dirname {} \; 2>/dev/null | while read -r dir; do
+                echo "    ${dir#${ORCH_DIR}/workflows/}"
+            done
+        fi
+        exit 1
+    fi
+
+    if [ ! -f "${workflow_dir}/state.json" ]; then
+        print_warn "Workflow '${name}' created but not started."
+        echo ""
+        echo "  context.md exists but no state.json (orchestrator hasn't run yet)."
+        echo ""
+        echo "  ${BOLD}To start:${NC}"
+        echo "    Give your AI: \"Read ${ORCH_DIR}/ORCHESTRATOR-STEP.md and execute it"
+        echo "    for the workflow at ${workflow_dir}/\""
+        return
+    fi
+
+    # Parse state.json and display status
+    python3 <<PYTHON
+import json, sys
+
+try:
+    with open('${workflow_dir}/state.json') as f:
+        data = json.load(f)
+except Exception as e:
+    print(f"Error reading state.json: {e}", file=sys.stderr)
+    sys.exit(1)
+
+project = data.get('project', {})
+classification = data.get('classification', {})
+chain = data.get('chain', [])
+errors = data.get('errors', [])
+
+# Project info
+print(f"\033[1mWorkflow:\033[0m ${name}")
+print(f"\033[1mStatus:\033[0m {project.get('status', 'unknown')}")
+print(f"\033[1mType:\033[0m {classification.get('primary_type', 'unknown')}")
+
+# Progress
+completed = sum(1 for s in chain if s.get('status') == 'completed')
+total = len(chain)
+if total > 0:
+    pct = int(completed / total * 100)
+    print(f"\033[1mProgress:\033[0m {completed}/{total} steps ({pct}%)")
+print()
+
+# Chain
+print("\033[1mChain:\033[0m")
+status_icons = {
+    'completed': '\033[0;32m✓\033[0m',
+    'in_progress': '\033[0;33m▶\033[0m',
+    'pending': '○',
+    'failed': '\033[0;31m✗\033[0m',
+    'skipped': '⊘',
+    'awaiting_approval': '\033[0;33m⏸\033[0m',
+    'revision_requested': '\033[0;33m↻\033[0m',
+    'invalidated': '\033[0;33m⟳\033[0m',
+}
+
+for step in chain:
+    seq = step.get('sequence', '?')
+    agent = step.get('agent_id', '?')
+    status = step.get('status', '?')
+    artifact = step.get('artifact', '')
+    icon = status_icons.get(status, '?')
+    attempts = step.get('attempts', [])
+    attempt_count = len(attempts)
+
+    # Build detail string
+    detail = ''
+    if status == 'completed' and artifact:
+        detail = f'→ {artifact}'
+        if attempt_count > 0:
+            last = attempts[-1]
+            critique = last.get('critique', {})
+            avg = critique.get('average_score', '')
+            if avg:
+                detail += f' (score: {avg})'
+    elif status == 'in_progress':
+        detail = f'(in progress, attempt {attempt_count}/3)'
+    elif status == 'failed':
+        detail = f'(failed after {attempt_count} attempts)'
+    elif status == 'awaiting_approval':
+        detail = f'→ {artifact} (awaiting your approval)'
+    elif status == 'pending':
+        detail = '(pending)'
+
+    gate = ' 🔒' if step.get('human_gate') else ''
+    print(f"  {icon} {seq:>2}. {agent:<20} {detail}{gate}")
+
+# Errors
+if errors:
+    print()
+    print("\033[1mErrors:\033[0m")
+    for err in errors:
+        print(f"  - {err}")
+
+print()
+PYTHON
+}
+
+# -------------------------------------------------------------------
+# Main dispatch
+# -------------------------------------------------------------------
+case "${1:-help}" in
+    init)
+        cmd_init
+        ;;
+    new)
+        cmd_new "${2:-}"
+        ;;
+    status)
+        cmd_status "${2:-}"
+        ;;
+    help|--help|-h)
+        usage
+        ;;
+    version|--version|-v)
+        echo "ai-orchestrator v${VERSION}"
+        ;;
+    *)
+        print_error "Unknown command: $1"
+        echo ""
+        usage
+        exit 1
+        ;;
+esac

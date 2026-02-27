@@ -1,0 +1,29 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment
+.env
+.env.local
+
+# Workflow artifacts (users may want to gitignore these in their projects)
+# Uncomment the following line if you don't want to track workflow artifacts:
+# .ai-orchestrator/workflows/*/state.json
+# .ai-orchestrator/workflows/*/actions.log
+# .ai-orchestrator/workflows/*/*.md
+# !.ai-orchestrator/workflows/*/context.md

@@ -7,9 +7,9 @@ This catalog lists all available agents. The orchestrator reads this file to dec
 ## How to Use This Catalog
 
 1. The orchestrator reads `context.md` and classifies the project type
-2. It selects the default chain for that type (see Default Chains below)
-3. It evaluates each agent's selection criteria against the specific context
-4. It may add cross-cutting agents where needed
+2. It uses the **fixed default chain** for that type (see Default Chains below)
+3. **The default chain is mandatory.** Every agent in the chain must be executed. No agents may be removed.
+4. The orchestrator may **add** cross-cutting agents (research, decision) at appropriate positions
 5. The final chain is written to `state.json`
 
 ---

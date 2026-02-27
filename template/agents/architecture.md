@@ -9,17 +9,24 @@
 - **human_gate**: true
 
 ## When to Select
-Select this agent after the specification and analysis are complete. It translates requirements into a concrete system design with components, interfaces, data models, and technology choices. This agent's output is a human gate — a human must approve the architecture before the chain continues.
+Select this agent when the chain needs a system architecture. It translates requirements (from a spec or vision) into a concrete system design with components, interfaces, data models, and technology choices. Used in both feature development and greenfield chains. This agent's output is a human gate — a human must approve the architecture before the chain continues.
 
 ## Required Inputs
 - `{context}` — The project context document (context.md).
-- `{prior_artifacts}` — Must include the specification and analysis artifacts.
+- `{prior_artifacts}` — Must include all prior artifacts available in the chain.
 
 ## Required Prior Artifacts
-- `spec` — The specification document defining what to build.
-- `analysis` — The requirements analysis identifying risks, dependencies, and feasibility.
+None are unconditionally required. This agent adapts to the chain it is part of:
+- **In a feature chain**: expects `spec` and `analysis` as prior artifacts.
+- **In a greenfield chain**: expects `vision` and `tech-stack` as prior artifacts.
+
+The agent uses whatever prior artifacts exist. The context.md and available prior artifacts together provide sufficient input.
 
 ## Optional Prior Artifacts
+- `spec` — If a specification exists, use it as the primary source of requirements.
+- `analysis` — If an analysis exists, use it for risk and feasibility context.
+- `vision` — If a vision exists, use it for goals, scope, and guiding principles.
+- `tech-stack` — If a tech-stack decision exists, use it to constrain technology choices.
 - `research` — If a research artifact exists, use it to inform technology choices.
 
 ## Output Validation Schema

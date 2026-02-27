@@ -27,15 +27,18 @@ Valid types: `feature`, `bugfix`, `greenfield`, `documentation`, `refactoring`, 
 
 Write a 1-2 sentence rationale for your classification.
 
-### 2.2 Select the Chain
+### 2.2 Build the Chain
 
-1. Start with the default chain for the classified type (from `agents/catalog.md`).
-2. For each agent in the default chain, read its agent file from `agents/<id>.md` and check its `## When to Select` criteria against the context. Remove agents whose criteria clearly do not apply.
-3. Consider adding cross-cutting agents:
-   - `research`: if the context mentions unfamiliar technologies or requires investigation before decisions.
-   - `decision`: if there are explicit forks or choices that need formal evaluation.
-4. Ensure `summary` is the last agent in the chain (always).
-5. Verify dependency ordering: every agent's `Required Prior Artifacts` must be produced by an earlier agent in the chain.
+The default chain for the classified type is **fixed**. You do not choose which agents to include — the chain is predefined. Your only options are:
+
+1. **Use the default chain exactly as listed in `agents/catalog.md`** for the classified type. Copy it as-is. Do not evaluate individual agents. Do not remove any agent.
+2. **Optionally add cross-cutting agents** at the appropriate position:
+   - `research`: insert before `tech-stack` or `architecture` if the context mentions unfamiliar technologies or requires investigation.
+   - `decision`: insert at the point where a fork exists if there are explicit choices that need formal evaluation.
+3. `summary` is always the final agent (it is already included in every default chain).
+4. Verify dependency ordering: every agent's `Required Prior Artifacts` must be produced by an earlier agent in the chain.
+
+**You may NOT remove any agent from the default chain.** The chain is designed as a complete workflow. Each agent builds on the previous one. Removing agents produces incomplete results.
 
 ### 2.3 Apply Human Gates
 

@@ -36,6 +36,11 @@ vision → research → tech-stack → architecture → project-structure → sc
 vision → research → tech-stack → architecture → project-structure → scaffolding → impl-plan → test-spec → tests → code → review → summary
 ```
 
+### Design
+```
+design-brief → design-research → design-system → design-impl → design-review → summary
+```
+
 ### Documentation
 ```
 doc-brief → doc-outline → doc-draft → doc-review → doc-final → summary
@@ -103,6 +108,16 @@ Uses agents from both the Greenfield and Feature chains. No new agents — this 
 | `tests` | Test Code Writer | `agents/tests.md` | NN-tests.\<ext\> | no |
 | `code` | Code Generator | `agents/code.md` | NN-code.\<ext\> | no |
 | `review` | Code Reviewer | `agents/review.md` | NN-review.md | no |
+
+### Design
+
+| ID | Name | File | Output | Default Gate |
+|----|------|------|--------|-------------|
+| `design-brief` | Design Brief Writer | `agents/design-brief.md` | NN-design-brief.md | no |
+| `design-research` | Design Researcher | `agents/design-research.md` | NN-design-research.md | no |
+| `design-system` | Design System Specifier | `agents/design-system.md` | NN-design-system.md | **yes** |
+| `design-impl` | Design Implementer | `agents/design-impl.md` | NN-design-impl.\<ext\> | no |
+| `design-review` | Design Reviewer | `agents/design-review.md` | NN-design-review.md | no |
 
 ### Documentation
 
